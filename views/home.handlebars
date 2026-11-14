@@ -1,7 +1,7 @@
 <div id="signal"><div><span id="signal_dueNow"
 title="due now">{{dueNow}}</span>/<span
-id="signal_studyTimeToday" title="study time today"></span>/<span
-id="signal_averageStudyTimePerDay" title="average study time per day"></span></div></div>
+id="signal_studyTimeToday" title="study time today"></span>
+</div></div>
 
 <section id="home" class="hidden">
 <div class="home">
@@ -421,14 +421,15 @@ id="signal_averageStudyTimePerDay" title="average study time per day"></span></d
         if (data.studyTargetReached) {
           document.getElementById('study').classList.add('stop');
           document.getElementById('study').classList.remove('go', 'slow');
+        } else  if (
+          timeSinceLastReview < 300 ||
+          data.dueNow === 0
+        ) {
+          document.getElementById('study').classList.add('slow');
+          document.getElementById('study').classList.remove('go', 'stop');
         } else {
-          if (timeSinceLastReview < 300 || !nextCardID) {
-            document.getElementById('study').classList.add('slow');
-            document.getElementById('study').classList.remove('go', 'stop');
-          } else {
-            document.getElementById('study').classList.add('go');
-            document.getElementById('study').classList.remove('slow', 'stop');
-          }
+          document.getElementById('study').classList.add('go');
+          document.getElementById('study').classList.remove('slow', 'stop');
         }
 
         setSignal(data, true);
@@ -864,8 +865,16 @@ id="signal_averageStudyTimePerDay" title="average study time per day"></span></d
       .textContent = data.dueNow;
     document.getElementById('signal_studyTimeToday')
       .textContent = formatSeconds(data.studyTimeToday);
-    document.getElementById('signal_averageStudyTimePerDay')
-      .textContent = formatSeconds(data.averageStudyTimePerDay);
+    if (data.studyTargetReached) {
+      document.getElementById('signal').classList.add('stop');
+      document.getElementById('signal').classList.remove('go', 'slow');
+    } else if (data.dueNow) {
+      document.getElementById('signal').classList.add('go');
+      document.getElementById('signal').classList.remove('slow', 'stop');
+    } else {
+      document.getElementById('signal').classList.add('slow');
+      document.getElementById('signal').classList.remove('go', 'stop');
+    }
   }
 
   // Load the card front and back with a single request
